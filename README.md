@@ -16,6 +16,7 @@ Free · Android 10+ · ARM64 · Dictate in English, Russian or Ukrainian
 
 ## What you can do
 
+- **Lost the cursor?** By default, DictFlow copies the full transcript to the clipboard when you stop, even if the text field loses focus. Tap the field again and choose **Paste**. To turn off automatic copying, go to **Settings → Text input → Copy after stopping**.
 - **Dictate offline, even on a budget phone.** The compact TinyASR INT4 model runs on your device. Once downloaded, it works on a plane, underground or away from coverage. No account, subscription or API key required.
 - **Pause to refine a phrase.** Live text is a draft. DictFlow may rewrite the last few words or adjust punctuation as you pause. Let it finish before sending your message.
 - **Pick up at the cursor.** Move the cursor, edit a word or select text to replace. Clear the selection and keep speaking in the same field.
