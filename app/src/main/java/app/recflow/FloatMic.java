@@ -46,7 +46,7 @@ final class FloatMic extends ContextWrapper {
     void message(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
     public void onCreate(){
 
-        prefs=Home.prefs(this);
+        prefs=Home.prefs(this);Ui.load(prefs);
         wm=getSystemService(WindowManager.class);
         pos=new WindowManager.LayoutParams(-2,-2,WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT);
@@ -56,7 +56,7 @@ final class FloatMic extends ContextWrapper {
         bar=new LinearLayout(this);
         bar.setGravity(Gravity.CENTER);bar.setOrientation(1);
         try{wm.addView(bar,pos);instance=this;draw();}
-        catch(Exception e){dead=true;message("Не удалось показать кнопку диктовки");}
+        catch(Exception e){dead=true;message(Ui.t("Не удалось показать кнопку диктовки","Could not show the dictation button"));}
     }
     void dismiss(){
         if(recording){hide=true;finish();}
@@ -118,20 +118,20 @@ final class FloatMic extends ContextWrapper {
             clock.setTypeface(Typeface.create("sans-serif-medium",0));
             clock.setFontFeatureSettings("tnum");clock.setPadding(0,dp(5),0,0);
             bar.addView(clock,dp(88),dp(25));
-            draggable(clock,"Время записи",()->{});tick();
+            draggable(clock,Ui.t("Время записи","Recording time"),()->{});tick();
         }
         controls=new LinearLayout(this);controls.setGravity(17);bar.addView(controls,-2,-2);
         bar.setBackground(Home.shape(recording?0xff113c35:0xff006454,dp(recording?22:60)));
         if(!recording){
             pos.x=anchor;pos.y=originalY;
             ImageView i=new ImageView(this);i.setImageResource(R.drawable.icon);
-            add(i,d,d,"Диктовать",this::start);
-        }else if(stopping)add(label(provider!=null?"Облако…":"Уточняю…",13,-1),88,48,"Уточняю текст",()->{});
+            add(i,d,d,Ui.t("Диктовать","Dictate"),this::start);
+        }else if(stopping)add(label(provider!=null?Ui.t("Облако…","Cloud…"):Ui.t("Уточняю…","Refining…"),13,-1),88,48,Ui.t("Уточняю текст","Refining text"),()->{});
         else{
             d=44;
-            add(new Symbol(paused?1:0),d,d,paused?"Продолжить":"Пауза",()->{paused=!paused;draw();});
+            add(new Symbol(paused?1:0),d,d,paused?Ui.t("Продолжить","Resume"):Ui.t("Пауза","Pause"),()->{paused=!paused;draw();});
 
-            add(new Symbol(2),d,d,"Стоп",this::finish);
+            add(new Symbol(2),d,d,Ui.t("Стоп","Stop"),this::finish);
         }
         clamp();
     }
@@ -151,11 +151,11 @@ final class FloatMic extends ContextWrapper {
         if(clock==null)return;
         String t=String.format(Locale.ROOT,"%d:%02d",seconds/60,seconds%60);
         clock.setText((provider==null?"":"☁ ")+t);
-        clock.setContentDescription((paused?"Пауза":field?"Ввод в поле":"Буфер обмена")+" "+t);
+        clock.setContentDescription((paused?Ui.t("Пауза","Pause"):field?Ui.t("Ввод в поле","Typing into field"):Ui.t("Буфер обмена","Clipboard"))+" "+t);
     }
     void showPartial(){
         if(preview!=null){
-            String line=partial.isEmpty()?(paused?"Пауза":"Слушаю…"):partial;
+            String line=partial.isEmpty()?(paused?Ui.t("Пауза","Pause"):Ui.t("Слушаю…","Listening…")):partial;
             if(provider!=null)line="☁  "+line;
             preview.setText(line);
             TextView shown=preview;
@@ -175,10 +175,10 @@ final class FloatMic extends ContextWrapper {
         };
         scroll.addView(content,-1,-2);bar.addView(scroll,Math.min(dp(280),getResources().getDisplayMetrics().widthPixels-dp(20)),-2);
         controls=new LinearLayout(this);controls.setGravity(17);bar.addView(controls,-2,-2);
-        add(label(copied?"Скопировано   ✓":"Копировать",14,0xffc7f7b9),138,44,copied?"Скопировать ещё раз":"Копировать",()->{Home.copy(this,text);draw();});
-        add(label("Закрыть",14,Color.WHITE),84,44,"Закрыть",this::draw);
+        add(label(copied?Ui.t("Скопировано   ✓","Copied   ✓"):Ui.t("Копировать","Copy"),14,0xffc7f7b9),138,44,copied?Ui.t("Скопировать ещё раз","Copy again"):Ui.t("Копировать","Copy"),()->{Home.copy(this,text);draw();});
+        add(label(Ui.t("Закрыть","Close"),14,Color.WHITE),84,44,Ui.t("Закрыть","Close"),this::draw);
         ImageView again=new ImageView(this);again.setImageResource(R.drawable.icon);
-        add(again,36,36,"Новая диктовка",this::start);
+        add(again,36,36,Ui.t("Новая диктовка","New dictation"),this::start);
         if(duration>0){
             scroll.setOnTouchListener((v,e)->{
                 ui.removeCallbacks(collapse);
@@ -200,12 +200,12 @@ final class FloatMic extends ContextWrapper {
         auto=language.equals("auto") && Pack.bilingual(this);
         if(language.equals("auto")){
             language="ru";
-            if(!auto)message("Пока используется русский. Для RU + EN загрузите TinyLID в настройках.");
+            if(!auto)message(Ui.t("Пока используется русский. Для RU + EN загрузите TinyLID в настройках.","Using Russian for now. Download TinyLID in Settings for RU + EN."));
         }
         Vault vault=new Vault(this);
         String selected=providerId=vault.active();
         if(!selected.isEmpty()){
-            try{provider=vault.get(selected);}catch(Exception e){message("Ключ недоступен. Использую TinyASR");}
+            try{provider=vault.get(selected);}catch(Exception e){message(Ui.t("Ключ недоступен. Использую TinyASR","Key unavailable. Using TinyASR"));}
         }
         seconds=0;recording=true;paused=stopping=false;draw();
         capture=new Capture();
@@ -294,9 +294,9 @@ final class FloatMic extends ContextWrapper {
             stopping=true;ui.post(this::draw);
             decoder.finishPhrase();
             draft=decoder.transcript();tail=decoder.text();
-            if(audio.failed)error="Проверьте доступ к микрофону";
+            if(audio.failed)error=Ui.t("Проверьте доступ к микрофону","Check microphone permission");
         }catch(Exception|LinkageError e){
-            error="Проверьте микрофон и модель";
+            error=Ui.t("Проверьте микрофон и модель","Check the microphone and model");
             if(BuildConfig.DEBUG)android.util.Log.e("DFQA","Decoder",e);
         }finally{audio.cancel=true;try{audio.join();}catch(InterruptedException ignored){}}
         if(dead)return;
@@ -304,7 +304,7 @@ final class FloatMic extends ContextWrapper {
             try{result=Vault.transcribe(provider,audio.samples,audio.count,auto?"":language);}
             catch(Exception e){
                 String code=e.getMessage();
-                error="Облако недоступно"+(code!=null&&code.matches("HTTP [0-9]{3}")?" · "+code:"")+". Использован TinyASR";
+                error=Ui.t("Облако недоступно","Cloud unavailable")+(code!=null&&code.matches("HTTP [0-9]{3}")?" · "+code:"")+Ui.t(". Использован TinyASR",". Used TinyASR");
             }
         }
         Arrays.fill(audio.samples,0);
@@ -327,11 +327,11 @@ final class FloatMic extends ContextWrapper {
                 if(dead)return;
                 boolean failed=!text.isEmpty() && (!wrote||!target.confirmed(insertion));
                 boolean clipboard=!text.isEmpty() && prefs.getBoolean("copyAfter",true);
-                if(text.isEmpty())message(warning.isEmpty()?"Речь не распознана":warning);
+                if(text.isEmpty())message(warning.isEmpty()?Ui.t("Речь не распознана","No speech recognized"):warning);
                 else{
                     if(clipboard)Home.copy(this,text);
-                    if(!failed && warning.isEmpty()&&!clipboard)message("Текст вставлен");
-                    if(failed&&!clipboard)message("Не удалось вставить текст");
+                    if(!failed && warning.isEmpty()&&!clipboard)message(Ui.t("Текст вставлен","Text inserted"));
+                    if(failed&&!clipboard)message(Ui.t("Не удалось вставить текст","Could not insert text"));
                     if(!warning.isEmpty())message(warning);
                 }
                 recording=false;paused=false;stopping=false;partial="";provider=null;target=null;capture=null;

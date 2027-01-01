@@ -35,7 +35,7 @@ final class TinyAsr implements AutoCloseable {
             System.loadLibrary("recflow_tiny");
             handle = load(directory.getAbsolutePath(),language);
         } catch (LinkageError e) {
-            throw new IOException("Не удалось открыть библиотеку TinyASR", e);
+            throw new IOException(Ui.t("Не удалось открыть библиотеку TinyASR","Could not load the TinyASR library"), e);
         }
     }
 
@@ -72,7 +72,7 @@ final class TinyAsr implements AutoCloseable {
     }
 
     private void events(byte[] bytes) throws Exception {
-        if (bytes==null) throw new IOException("TinyASR не вернул результат");
+        if (bytes==null) throw new IOException(Ui.t("TinyASR не вернул результат","TinyASR returned no result"));
         JSONArray events = new JSONArray(new String(bytes, StandardCharsets.UTF_8));
         for (int i=0; i<events.length(); i++) {
             JSONObject event = events.getJSONObject(i);

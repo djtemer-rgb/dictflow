@@ -1,56 +1,60 @@
-# DictFlow · Голосовой ввод для Android
+English · **[Русский](README.ru.md)**
 
-[![DictFlow — Говорите. Уже в тексте.](docs/media/cover.png)](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.3/DictFlow.mp4)
+# DictFlow · Offline voice typing for Android
 
-**[Скачать APK · 1,15 МБ](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.3/DictFlow-0.2.3-arm64.apk)**　 ·　[Смотреть ролик · 25 с](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.3/DictFlow.mp4)　 ·　[Все выпуски](https://github.com/djtemer-rgb/dictflow/releases)
+[![DictFlow — Speak. Your words appear.](docs/media/cover-en.png)](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.4/DictFlow-en.mp4)
 
-Бесплатно · Android 10+ · ARM64 · Русский, английский, украинский
+**[Download APK · 1.15 MB](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.4/DictFlow-0.2.4-arm64.apk)** · [Watch the 25-second demo](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.4/DictFlow-en.mp4) · [All releases](https://github.com/djtemer-rgb/dictflow/releases)
 
-**Вы ещё договариваете фразу, а первые слова уже на экране.** Поставьте курсор в заметке или чате, нажмите на плавающую волну и говорите. Текст появляется прямо там, где вы обычно печатаете.
+Free · Android 10+ · ARM64 · Dictate in English, Russian or Ukrainian
 
-![Диктовка, уточнение окончания, перемещение курсора и панели](docs/media/demo.gif)
+**Your first words appear before you finish the sentence.** Place the cursor in a note or chat, tap the floating waveform and speak. DictFlow types right where you would use the keyboard.
 
-*Анимация показывает принцип работы. Скорость зависит от телефона, языка и шума. До первых слов может пройти около секунды.*
+![Voice typing, a correction during a pause, moving the cursor and floating controls](docs/media/demo-en.gif)
 
-## Что умеет DictFlow
+*This animation illustrates how dictation works. Speed depends on your phone, language and background noise. The first words may take about a second to appear.*
 
-- **Работает и на слабых телефонах.** Компактная модель TinyASR INT4 распознаёт речь на самом устройстве. После загрузки модели можно диктовать в самолёте, метро или за городом. Для локального режима не нужны аккаунт, подписка или ключ.
-- **Уточняет фразу на паузе.** Пока вы говорите, на экране виден черновик. Последние слова могут исчезнуть и появиться заново с другим окончанием или пунктуацией. Дайте модели закончить фразу перед отправкой сообщения.
-- **Пишет с места курсора.** Переставьте курсор, поправьте слово вручную или выделите фрагмент для замены. Снимите выделение и продолжайте говорить в том же поле.
-- **Панель всегда под рукой.** Выберите размер кнопки, перетащите её за значок, а во время записи — за таймер. Есть пауза, продолжение и стоп. За одну запись можно надиктовать до трёх минут без учёта пауз.
-- **Три языка.** Выберите русский, английский или украинский вручную. Для автоматического переключения между русским и английским есть TinyLID. Между фразами на разных языках сделайте короткую паузу.
-- **Заметки и буфер обмена.** Редактируйте результат в приложении и копируйте одним нажатием. История, копирование после стопа, показ текста над таймером и ввод по ходу речи настраиваются отдельно. В буфер попадает распознанная речь без ручных правок в другом приложении.
+## What you can do
 
-![Экраны приложения на Android — заметки, модель и настройки](docs/media/screens.png)
+- **Dictate offline, even on a budget phone.** The compact TinyASR INT4 model runs on your device. Once downloaded, it works on a plane, underground or away from coverage. No account, subscription or API key required.
+- **Pause to refine a phrase.** Live text is a draft. DictFlow may rewrite the last few words or adjust punctuation as you pause. Let it finish before sending your message.
+- **Pick up at the cursor.** Move the cursor, edit a word or select text to replace. Clear the selection and keep speaking in the same field.
+- **Move the controls out of the way.** Choose a button size and drag the icon or the recording timer. Pause, resume or stop at any time. Each recording supports up to three minutes of speech, excluding pauses.
+- **Switch languages.** Choose English, Russian or Ukrainian. For automatic English and Russian detection, use TinyLID and pause briefly between languages.
+- **Edit notes and copy in one tap.** Control history, copying after recording, live insertion and previews independently. The clipboard gets the transcript without edits made in another app.
 
-## Где обрабатывается голос
+![DictFlow on Android — Notes, Model and Settings](docs/media/screens-en.png)
 
-| Режим | Что происходит |
+## Where your audio goes
+
+| Mode | How it works |
 | --- | --- |
-| **Только TinyASR** | Голос остаётся на телефоне. DictFlow не отправляет запись в облако и не сохраняет аудиофайл. |
-| **Groq** | Добавьте свой API-ключ в разделе «Модель → Провайдеры и ключи». После стопа запись отправляется в Groq для уточнения текста. |
-| **Свой сервер** | Укажите полный HTTPS-адрес совместимого с OpenAI API транскрипции, имя модели и свой ключ. Запись обрабатывает выбранный сервер. |
+| **TinyASR only** | Your voice stays on your phone. DictFlow neither uploads the recording nor saves an audio file. |
+| **Groq** | Add your API key under **Model → Providers and keys**. After you stop, Groq receives the recording to refine the text. |
+| **Custom provider** | Enter a full HTTPS URL for an OpenAI-compatible transcription endpoint, a model name and your API key. The server you select processes the recording. |
 
-Живой ввод всегда работает локально. При включённом облаке вместе со звуком после стопа передаются код языка и подсказка. Действуют условия и тарифы провайдера. Если запрос не удался, остаётся локальный текст. Чтобы отключить отправку, выберите «Только TinyASR».
+Live typing always runs locally. If you enable cloud refinement, DictFlow sends the audio, language code and prompt after you stop. Provider terms and fees may apply. If the request fails, you keep the local transcript. Choose **TinyASR only** to disable uploads.
 
-## Первый запуск
+## Get started
 
-1. [Установите подписанный APK](https://github.com/djtemer-rgb/dictflow/releases/tag/v0.2.3). В APK входит движок. Веса скачиваются отдельно.
-2. Откройте **Модель → Скачать**. Основной комплект занимает около 36 МБ при загрузке и 41,3 МБ после установки. С TinyLID ещё около 3,9 МБ загрузки, всего 45,7 МБ на телефоне. Дождитесь «Установлено».
-3. В **Настройках** нажмите «Включить диктовку», разрешите микрофон и включите службу **DictFlow · Ввод текста** в специальных возможностях Android. Если Android ограничивает доступ, проверьте источник APK и разрешения приложения.
-4. Откройте поле ввода и нажмите на волну. Для нестандартных полей попробуйте настройку «Во всех редакторах». Парольные поля исключены. Совместимость зависит от редактора, в сложных документах возможна потеря форматирования.
+1. [Install the signed APK](https://github.com/djtemer-rgb/dictflow/releases/tag/v0.2.4). Choose **English** or **Русский**. On a fresh install this also sets your initial dictation language. The **EN / RU** switch at the top changes only the interface. Use **Settings → Dictation language** to change speech recognition.
+2. Open **Model → Download**. The APK includes the engine. The base model downloads separately (about 36 MB, 41.3 MB installed). TinyLID adds about 3.9 MB to the download, bringing installed model storage to 45.7 MB. Wait for **Installed**.
+3. In **Settings**, tap **Enable dictation**, allow microphone access and enable **DictFlow · Text input** under Android Accessibility. If Android restricts access, check the APK source and app permissions.
+4. Tap a text field, then the waveform. Try **All editors** for custom fields. Password fields are excluded. Compatibility varies by editor, and rich text may lose formatting.
 
-> Служба специальных возможностей получает широкий доступ к интерфейсу для поиска активного поля и вставки текста. Текст может быть виден клавиатуре и приложению, в котором вы диктуете. Для личных записей отключите историю и копирование после стопа. Уже сохранённые заметки удаляются вручную.
+> The accessibility service has broad access to the interface to find the active field and insert text. The keyboard and destination app may see what you dictate. For sensitive notes, turn off history and copying after recording. Delete existing notes manually.
 
 <details>
-<summary>Если модель не скачивается</summary>
+<summary>If the model download fails</summary>
 
-Попробуйте зеркало Hugging Face в приложении или скачайте [веса](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-ru-uk.tzf.gz), [детектор речи](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/silero_vad.onnx.gz) и [параметры](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinypar.tpar.gz). Нажмите «Выбрать три файла» и выделите их вместе. [TinyLID](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinylid.bin.gz) импортируется отдельно. Поддерживаются gzip и распакованные файлы с проверкой SHA-256. Версия 0.2.3 принимает только этот комплект локальной модели.
+Try the Hugging Face mirror in the app or download the [weights](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-ru-uk.tzf.gz), [voice detector](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/silero_vad.onnx.gz) and [paragraph model](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinypar.tpar.gz). Tap **Select three files** and select them together. Import [TinyLID](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinylid.bin.gz) separately. DictFlow accepts gzip and uncompressed files and verifies SHA-256 checksums. Version 0.2.4 supports this specific local model bundle.
 
 </details>
 
-## Для разработчиков
+## Developers
 
-[Сборка и устройство проекта](docs/BUILD.md) · [Сообщить об ошибке](https://github.com/djtemer-rgb/dictflow/issues) — укажите устройство, версию Android и редактор. Не прикладывайте ключи и личные записи.
+Build with JDK 17, Android SDK 36 and `./gradlew :app:assembleDebug`. See the [build guide in Russian](docs/BUILD.md) for the project layout and native build instructions.
 
-[TinyASR и официальные модели](https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84) — [Apache 2.0](app/src/main/assets/tinyasr/LICENSE). Silero VAD — [MIT](app/src/main/assets/tinyasr/SILERO-LICENSE). [Авторы и источники данных](app/src/main/assets/tinyasr/ATTRIBUTION.txt). Эти лицензии относятся к соответствующим сторонним компонентам.
+[Report an issue](https://github.com/djtemer-rgb/dictflow/issues) with your phone model, Android version and editor. Leave out API keys and private recordings.
+
+[TinyASR and its official models](https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84) use [Apache 2.0](app/src/main/assets/tinyasr/LICENSE). Silero VAD uses [MIT](app/src/main/assets/tinyasr/SILERO-LICENSE). See [credits and data sources](app/src/main/assets/tinyasr/ATTRIBUTION.txt). These licenses cover their respective third-party components.

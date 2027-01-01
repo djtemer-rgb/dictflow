@@ -3,6 +3,6 @@ android {
  namespace 'studio.t3mer.dictflow'
  compileSdk 36
  buildFeatures { buildConfig true }
- defaultConfig { applicationId 'studio.t3mer.dictflow'; minSdk 29; targetSdk 36; versionCode 6; versionName '0.2.3' }
+ defaultConfig { applicationId 'studio.t3mer.dictflow'; minSdk 29; targetSdk 36; versionCode 7; versionName '0.2.4' }
  buildTypes { debug { applicationIdSuffix '.test' } }
 }

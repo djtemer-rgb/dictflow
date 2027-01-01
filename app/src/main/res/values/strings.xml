@@ -1,1 +1,1 @@
-<resources><string name="info">Показывает кнопку в полях ввода. Проверяет фокус, клавиатуру и текст активного редактора, чтобы вставлять диктовку у курсора. Поля паролей пропускаются.</string></resources>
+<resources><string name="service_name">DictFlow · Text input</string><string name="info">Shows the dictation button in text fields. Checks focus, keyboard state and the active editor text to insert speech at the cursor. Skips password fields.</string></resources>

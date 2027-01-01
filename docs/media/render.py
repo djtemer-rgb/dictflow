@@ -38,7 +38,7 @@ def hero(t):
   x=732+j*10;h=18+100*math.sin(j*.06)**2*(1+math.sin(j*.17+t*3))
   box(x,359-h,4,h*2,2,green)
  phone('installed',850,46-int(6*math.sin(t*3)),294)
- txt(69,245,'Говорите.',103,white);txt(69,355,'Уже в тексте.',92,lime)
+ txt(69,245,'Говорите.',103,white);txt(69,355,'Текст уже в поле.',74,lime)
  txt(73,472,'Голосовой ввод для Android',36,white,False)
  txt(73,613,'APK  1,15 МБ     /     ARM64     /     Android 10+',24,lime)
 start();hero(0);im.save('cover.png')

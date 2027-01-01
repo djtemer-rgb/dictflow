@@ -29,7 +29,7 @@ public class Home extends Activity {
     static void copy(Context c,String text){
         ClipData data=ClipData.newPlainText("DictFlow",text);
         c.getSystemService(ClipboardManager.class).setPrimaryClip(data);
-        if(Build.VERSION.SDK_INT<33)Toast.makeText(c,"Скопировано",0).show();
+        if(Build.VERSION.SDK_INT<33)Toast.makeText(c,Ui.t("Скопировано","Copied"),0).show();
     }
     static void refresh(){if(active!=null)active.render(true);}
     static GradientDrawable shape(int color,int r){
@@ -77,7 +77,7 @@ public class Home extends Activity {
     }
     public void onCreate(Bundle b){
         super.onCreate(b);
-        p=prefs(this);
+        p=prefs(this);Ui.load(p);
         if(!p.contains("sizeV2"))p.edit().putInt("sizeV2",p.getInt("size",60)==48?24:p.getInt("size",60)==72?48:36).apply();
         page=b!=null?b.getInt("page"):Pack.ready(this)?0:1;
         root=box(false);root.setBackgroundColor(paper);
@@ -88,7 +88,7 @@ public class Home extends Activity {
     protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("page",page);}
     protected void onResume(){
         super.onResume();active=this;
-        if(Pack.ready(this)&&!Pack.bilingual(this)&&"auto".equals(p.getString("mode","auto"))&&Pack.lidStatus.isEmpty())
+        if(p.contains("uiLanguage")&&Pack.ready(this)&&!Pack.bilingual(this)&&"auto".equals(p.getString("mode","auto"))&&Pack.lidStatus.isEmpty())
             Pack.fetchDetector(getApplicationContext(),null);
         if(Writer.service!=null)Writer.service.syncSoon();
         render(true);
@@ -101,14 +101,49 @@ public class Home extends Activity {
         root.removeAllViews();
         LinearLayout top=put(root,box(true),0);
         ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.icon);top.addView(mark,d(33),d(33));
-        text(top,"  DictFlow",19,ink,0);
-        TextView state=text(top,!new Vault(this).active().isEmpty()?"●  Облако":enabled()?"●  Авто":Pack.ready(this)?"●  Офлайн":"",13,green,0);state.setGravity(21);
+        TextView brand=text(top,"  DictFlow",18,ink,0);
+        brand.setSingleLine();
+        brand.setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
+        TextView state=text(top,!new Vault(this).active().isEmpty()?Ui.t("●  Облако","●  Cloud"):enabled()?Ui.t("●  Авто","●  Auto"):Pack.ready(this)?Ui.t("●  Офлайн","●  Offline"):"",13,green,0);state.setGravity(21);
+        if(p.contains("uiLanguage")){
+            LinearLayout picker=box(true);
+            picker.setPadding(d(3),d(3),d(3),d(3));
+            picker.setBackground(shape(white,d(22)));
+            LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-2,-2);
+            params.leftMargin=d(9);
+            top.addView(picker,params);
+            for(String code:new String[]{"en","ru"}){
+                boolean selected=code.equals(p.getString("uiLanguage",""));
+                TextView option=text(picker,code.toUpperCase(Locale.ROOT),13,selected?white:green,0);
+                option.setLayoutParams(new LinearLayout.LayoutParams(d(44),d(36)));
+                option.setGravity(Gravity.CENTER);
+                option.setSelected(selected);
+                option.setContentDescription(code.equals("en")?"English":"Русский");
+                if(selected)option.setBackground(shape(green,d(18)));
+                option.setOnClickListener(v->{if(!selected)chooseLanguage(code);});
+            }
+        }
         scroll=new ScrollView(this);scroll.setScrollBarStyle(View.SCROLLBARS_OUTSIDE_OVERLAY);scroll.setVerticalScrollBarEnabled(false);root.addView(scroll,-1,0);((LinearLayout.LayoutParams)scroll.getLayoutParams()).weight=1;
         body=box(false);body.setPadding(0,d(16),0,d(24));scroll.addView(body,-1,-2);
-        String[] tabs={"Заметки","Модель","Настройки"};
+        if(!p.contains("uiLanguage")){
+            state.setText("");
+            LinearLayout welcome=card();
+            welcome.setBackground(shape(ink,d(28)));
+            text(welcome,"Welcome",30,white,8);
+            text(welcome,"Добро пожаловать",22,white,2);
+            put(welcome,new Art.Signal(this),6).getLayoutParams().height=d(104);
+            text(welcome,"Choose your language",18,white,4);
+            text(welcome,"Выберите язык",18,white,0);
+            LinearLayout choices=card();
+            languageButtons(choices);
+            hint(choices,"Use EN / RU at the top to switch the app language. Choose your dictation language in Settings.");
+            hint(choices,"Меняйте язык приложения вверху с помощью EN / RU, а язык диктовки — в настройках.");
+            return;
+        }
+        String[] tabs={Ui.t("Заметки","Notes"),Ui.t("Модель","Model"),Ui.t("Настройки","Settings")};
         LinearLayout head=put(body,box(true),0);
         TextView title=text(head,tabs[page],31,ink,0);title.setLetterSpacing(-.035f);
-        if(page==0)icon(head,3,"Создать заметку",()->edit("",""));
+        if(page==0)icon(head,3,Ui.t("Создать заметку","New note"),()->edit("",""));
         if(page==0)history();else if(page==1)model();else settings();
         LinearLayout nav=put(root,box(true),4);
         nav.setBackground(shape(white,d(26)));nav.setPadding(d(4),d(4),d(4),d(4));
@@ -142,42 +177,42 @@ public class Home extends Activity {
         text(l,"TinyASR",28,white,0).setLetterSpacing(-.02f);
         text(l,"Telegram   /   INT4    ·    RU   EN   UK",13,0xffbbd3c9,3);
         put(l,new Art.Signal(this),8).getLayoutParams().height=d(104);
-        text(l,installed?"Установлено   ·   "+(Pack.bilingual(this)?"45,7":"41,3")+" МБ":"Распознавание на устройстве",16,white,6);
+        text(l,installed?Ui.t("Установлено   ·   ","Installed   ·   ")+(Pack.bilingual(this)?Ui.t("45,7","45.7"):Ui.t("41,3","41.3"))+Ui.t(" МБ"," MB"):Ui.t("Распознавание на устройстве","On-device speech recognition"),16,white,6);
         if(Pack.busy){
             progress=text(l,Pack.status,14,white,12);
             h.post(new Runnable(){public void run(){
                 progress.setText(Pack.status);if(Pack.busy)h.postDelayed(this,250);else render(true);
             }});
         }else{
-            TextView action=button(l,installed?"Настроить диктовку":"Скачать  ·  40 МБ",true,()->{
+            TextView action=button(l,installed?Ui.t("Настроить диктовку","Set up dictation"):Ui.t("Скачать  ·  40 МБ","Download  ·  40 MB"),true,()->{
                 if(installed)go(2);else{Pack.install(getApplicationContext(),null);render(true);}
             });
             action.setTextColor(ink);action.setBackground(shape(0xffc7f7b9,d(24)));
             if(!Pack.status.isEmpty())text(l,Pack.status,14,0xffffc9bf,10);
         }
-        hint(body,!new Vault(this).active().isEmpty()?"Включено облачное уточнение. После стопа запись будет отправлена провайдеру.":installed?"Аудио остаётся на телефоне. Модель загружается в память на время диктовки.":"После установки можно диктовать без интернета.");
+        hint(body,!new Vault(this).active().isEmpty()?Ui.t("Включено облачное уточнение. После стопа запись будет отправлена провайдеру.","Cloud refinement is on. After you stop, the recording goes to your selected provider."):installed?Ui.t("Аудио остаётся на телефоне. Модель загружается в память на время диктовки.","Audio stays on your phone. The model loads into memory during dictation."):Ui.t("После установки можно диктовать без интернета.","Once installed, you can dictate offline."));
         if(!installed&&!Pack.busy){
             LinearLayout alt=card();
-            row(alt,"Скачать через Hugging Face",8,()->{Pack.install(getApplicationContext(),Collections.emptyList());render(true);});
-            row(alt,"Выбрать три файла",8,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+            row(alt,Ui.t("Скачать через Hugging Face","Download via Hugging Face"),8,()->{Pack.install(getApplicationContext(),Collections.emptyList());render(true);});
+            row(alt,Ui.t("Выбрать три файла","Select three files"),8,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true),3));
         }
         if(installed&&!Pack.bilingual(this))detectorControls(card());
         new Profiles(this).show();
         LinearLayout more=card();
-        row(more,"Файлы и источники",manual?5:7,()->{manual=!manual;render(true);});
+        row(more,Ui.t("Файлы и источники","Files and sources"),manual?5:7,()->{manual=!manual;render(true);});
         if(manual){
-        hint(more,"Для ручной установки выберите вместе первые три файла. TinyLID можно импортировать отдельно для автоматического выбора языка. Подойдут и распакованные файлы этой версии.");
-        hint(more,"При выборе Hugging Face оттуда загружаются веса. Детектор речи и разметка абзацев — с GitHub.");
+        hint(more,Ui.t("Для ручной установки выберите вместе первые три файла. TinyLID можно импортировать отдельно для автоматического выбора языка. Подойдут и распакованные файлы этой версии.","Select the first three files together. Import TinyLID separately for automatic language detection. Uncompressed files from this version also work."));
+        hint(more,Ui.t("При выборе Hugging Face оттуда загружаются веса. Детектор речи и разметка абзацев — с GitHub.","With Hugging Face selected, only the weights come from there. Voice detection and paragraph segmentation files come from GitHub."));
         String base="https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models";
         for(String file:new String[]{"en-ru-uk.tzf.gz","silero_vad.onnx.gz","tinypar.tpar.gz","tinylid.bin.gz"})
             button(more,file+"  ↗",false,()->link(base.replace("github.com","raw.githubusercontent.com").replace("/tree/","/")+"/"+file));
         button(more,"Telegram · Hugging Face  ↗",false,()->link("https://huggingface.co/TelegramMessenger/TinyASR/tree/main/models"));
-        hint(more,"В каталоге могут быть другие версии. Для tinypar используйте ссылку выше. Произвольные модели не поддерживаются.");
+        hint(more,Ui.t("В каталоге могут быть другие версии. Для tinypar используйте ссылку выше. Произвольные модели не поддерживаются.","Other versions may appear in the directory. Use the link above for tinypar. Other models are not supported."));
         }
-        row(more,"Лицензии и авторы",8,()->{
-            AlertDialog licenses=new AlertDialog.Builder(this).setTitle("DictFlow 0.2.3")
-            .setMessage(Pack.read(this,"tinyasr/ATTRIBUTION.txt")+"\n"+Pack.read(this,"tinyasr/SILERO-LICENSE")+"\n"+Pack.read(this,"tinyasr/LICENSE")).setPositiveButton("Закрыть",null).show();
+        row(more,Ui.t("Лицензии и авторы","Licenses and credits"),8,()->{
+            AlertDialog licenses=new AlertDialog.Builder(this).setTitle("DictFlow 0.2.4")
+            .setMessage(Pack.read(this,"tinyasr/ATTRIBUTION.txt")+"\n"+Pack.read(this,"tinyasr/SILERO-LICENSE")+"\n"+Pack.read(this,"tinyasr/LICENSE")).setPositiveButton(Ui.t("Закрыть","Close"),null).show();
             licenses.getWindow().setBackgroundDrawable(shape(white,d(26)));
         });
     }
@@ -208,10 +243,10 @@ public class Home extends Activity {
     public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
         if(code==7 && results.length>0 && results[0]==0)enable();
-        else Toast.makeText(this,"Для диктовки разрешите доступ к микрофону",1).show();
+        else Toast.makeText(this,Ui.t("Для диктовки разрешите доступ к микрофону","Allow microphone access to dictate"),1).show();
     }
     void power(LinearLayout l){
-        button(l,enabled()?"Выключить диктовку":Pack.ready(this)?"Включить диктовку":"Установить модель",true,()->{
+        button(l,enabled()?Ui.t("Выключить диктовку","Disable dictation"):Pack.ready(this)?Ui.t("Включить диктовку","Enable dictation"):Ui.t("Установить модель","Install model"),true,()->{
             if(enabled()){
                 p.edit().putBoolean("enabled",false).apply();
                 if(FloatMic.instance!=null)FloatMic.instance.dismiss();
@@ -220,10 +255,10 @@ public class Home extends Activity {
         });
     }
     void detectorControls(LinearLayout l){
-        hint(l,Pack.lidStatus.isEmpty()?"Для режима RU + EN нужен TinyLID · 3,9 МБ. Пока используется русский.":Pack.lidStatus);
+        hint(l,Pack.lidStatus.isEmpty()?Ui.t("Для режима RU + EN нужен TinyLID · 3,9 МБ. Пока используется русский.","RU + EN mode requires TinyLID (3.9 MB). Russian is currently in use."):Pack.lidStatus);
         if(!Pack.downloading){
-            button(l,"Скачать TinyLID",true,()->{Pack.fetchDetector(getApplicationContext(),null);render(true);});
-            row(l,"Импортировать TinyLID",8,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+            button(l,Ui.t("Скачать TinyLID","Download TinyLID"),true,()->{Pack.fetchDetector(getApplicationContext(),null);render(true);});
+            row(l,Ui.t("Импортировать TinyLID","Import TinyLID"),8,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),4));
         }
     }
@@ -231,61 +266,78 @@ public class Home extends Activity {
         return prefs.getInt("popupSeconds",prefs.getBoolean("result",true)?2:0);
     }
     void popup(LinearLayout l){
-        String[] names={"Не показывать","1 секунда","2 секунды","5 секунд","10 секунд","До закрытия"};
+        String[] names={Ui.t("Не показывать","Never"),Ui.t("1 секунда","1 second"),Ui.t("2 секунды","2 seconds"),Ui.t("5 секунд","5 seconds"),Ui.t("10 секунд","10 seconds"),Ui.t("До закрытия","Until dismissed")};
         int[] values={0,1,2,5,10,-1};int selected=2;
         for(int i=0;i<values.length;i++)if(values[i]==popupSeconds(p))selected=i;
         final int current=selected;
-        row(l,"После копирования · "+names[current],7,()->{
-            AlertDialog dlg=new AlertDialog.Builder(this).setTitle("Показывать копию")
+        row(l,Ui.t("После копирования · ","After copying · ")+names[current],7,()->{
+            AlertDialog dlg=new AlertDialog.Builder(this).setTitle(Ui.t("Показывать копию","Show copied text"))
                 .setSingleChoiceItems(names,current,(v,k)->{p.edit().putInt("popupSeconds",values[k]).apply();v.dismiss();render(true);})
-                .setNegativeButton("Отмена",null).show();
+                .setNegativeButton(Ui.t("Отмена","Cancel"),null).show();
             dlg.getWindow().setBackgroundDrawable(shape(white,d(26)));
         });
     }
+    void languageButtons(LinearLayout parent){
+        LinearLayout row=put(parent,box(true),8);
+        String current=p.getString("uiLanguage","");
+        button(row,"English",current.equals("en"),()->chooseLanguage("en"));
+        gap(row);
+        button(row,"Русский",current.equals("ru"),()->chooseLanguage("ru"));
+    }
+    void chooseLanguage(String lang){
+        boolean first=!p.contains("uiLanguage");
+        SharedPreferences.Editor change=p.edit().putString("uiLanguage",lang);
+        if(first&&!p.contains("mode")&&!Pack.ready(this))
+            change.putString("mode",lang);
+        change.apply();
+        Ui.load(p);
+        if(FloatMic.instance!=null)FloatMic.instance.draw();
+        render(!first);
+    }
     void settings(){
-        LinearLayout l=card();text(l,"Плавающая кнопка",19,ink,0);
-        hint(l,"Кнопка появляется при установке курсора. Для перемещения перетащите её за значок или таймер.");
+        LinearLayout l=card();text(l,Ui.t("Плавающая кнопка","Floating button"),19,ink,0);
+        hint(l,Ui.t("Кнопка появляется при установке курсора. Для перемещения перетащите её за значок или таймер.","The button appears when you place the cursor. Drag the icon or timer to move it."));
         LinearLayout preview=put(l,box(true),14);preview.setGravity(17);
         ImageView sample=new ImageView(this);sample.setImageResource(R.drawable.icon);
         int size=d(p.getInt("sizeV2",36));preview.addView(sample,size,size);
         LinearLayout sizes=put(l,box(true),12);sizes.setBackground(shape(mint,d(18)));sizes.setPadding(d(3),d(3),d(3),d(3));
         for(int n:new int[]{24,36,48}){
             if(n!=24)gap(sizes);
-            TextView item=button(sizes,n==24?"Малая":n==36?"Средняя":"Большая",p.getInt("sizeV2",36)==n,()->{
+            TextView item=button(sizes,n==24?Ui.t("Малая","Small"):n==36?Ui.t("Средняя","Medium"):Ui.t("Большая","Large"),p.getInt("sizeV2",36)==n,()->{
                 p.edit().putInt("sizeV2",n).apply();if(FloatMic.instance!=null)FloatMic.instance.draw();render(true);
             });item.setTextSize(14);item.setMinHeight(d(42));if(p.getInt("sizeV2",36)==n){item.setBackground(shape(white,d(15)));item.setTextColor(ink);}
         }
-        toggle(l,"Во всех редакторах","extended",true);
-        hint(l,"Учитывать клавиатуру в заметках и других нестандартных полях. Если выключить, кнопка останется в обычных полях ввода.");
+        toggle(l,Ui.t("Во всех редакторах","All editors"),"extended",true);
+        hint(l,Ui.t("Учитывать клавиатуру в заметках и других нестандартных полях. Если выключить, кнопка останется в обычных полях ввода.","Detect the keyboard in notes and custom editors. When off, the button appears in standard text fields only."));
         power(l);
-        LinearLayout insert=card();text(insert,"Ввод текста",19,ink,0);
-        toggle(insert,"Вставлять в поле","insert",true);
-        toggle(insert,"Вводить по ходу речи","live",true);
-        toggle(insert,"Текст над таймером","preview",false);
-        toggle(insert,"Копировать после стопа","copyAfter",true);
+        LinearLayout insert=card();text(insert,Ui.t("Ввод текста","Text input"),19,ink,0);
+        toggle(insert,Ui.t("Вставлять в поле","Insert into field"),"insert",true);
+        toggle(insert,Ui.t("Вводить по ходу речи","Type as I speak"),"live",true);
+        toggle(insert,Ui.t("Текст над таймером","Text above timer"),"preview",false);
+        toggle(insert,Ui.t("Копировать после стопа","Copy after stopping"),"copyAfter",true);
         if(p.getBoolean("copyAfter",true))popup(insert);
-        hint(insert,p.getBoolean("copyAfter",true)?"В буфер попадёт полная расшифровка, как в истории. Окно с копией появится, если текст не вставлен.":"Диктовка не меняет буфер обмена. При ошибке вставки текст можно скопировать вручную.");
-        button(insert,Writer.service==null?"Подключить службу":"Служба подключена  ↗",false,()->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-        if(Writer.service==null)hint(insert,"Выберите DictFlow в специальных возможностях.");
-        LinearLayout proc=card();text(proc,"Распознавание",19,ink,0);
+        hint(insert,p.getBoolean("copyAfter",true)?Ui.t("В буфер попадёт полная расшифровка, как в истории. Окно с копией появится, если текст не вставлен.","The clipboard receives the full transcript. A preview appears if the text was not inserted."):Ui.t("Диктовка не меняет буфер обмена. При ошибке вставки текст можно скопировать вручную.","Dictation leaves your clipboard unchanged. If insertion fails, you can copy the text manually."));
+        button(insert,Writer.service==null?Ui.t("Подключить службу","Connect service"):Ui.t("Служба подключена  ↗","Service connected  ↗"),false,()->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        if(Writer.service==null)hint(insert,Ui.t("Выберите DictFlow в специальных возможностях.","Select DictFlow in Android Accessibility settings."));
+        LinearLayout proc=card();text(proc,Ui.t("Язык диктовки","Dictation language"),19,ink,0);
         boolean auto="auto".equals(p.getString("mode","auto"));
-        button(proc,"Авто  ·  Русский + English"+(auto?"   ✓":""),auto,()->{
+        button(proc,Ui.t("Авто  ·  Русский + English","Auto  ·  Russian + English")+(auto?"   ✓":""),auto,()->{
             p.edit().putString("mode","auto").apply();
             Pack.fetchDetector(getApplicationContext(),null);render(true);
         });
         if(auto){
-            hint(proc,"Язык определяется по фразам. При смене языка сделайте короткую паузу в речи.");
-            if(Pack.ready(this)&&!Pack.bilingual(this))detectorControls(proc);
+            hint(proc,Ui.t("Язык определяется по фразам. При смене языка сделайте короткую паузу в речи.","The language is detected for each phrase. Pause briefly when switching languages."));
+            if(p.contains("uiLanguage")&&Pack.ready(this)&&!Pack.bilingual(this))detectorControls(proc);
         }
         LinearLayout langs=put(proc,box(true),12);
         for(String code:new String[]{"ru","en","uk"}){
             if(!code.equals("ru"))gap(langs);
             button(langs,code.toUpperCase(Locale.ROOT),p.getString("mode","auto").equals(code),()->{p.edit().putString("mode",code).apply();render(true);});
         }
-        toggle(proc,"Второй проход TinyASR","second",true);
-        hint(proc,"До 3 минут речи за раз. Уточнение меняет только диктовку после последней ручной правки. На телефоне аудиофайл не сохраняется.");
-        toggle(proc,"Сохранять заметки","history",true);
-        row(proc,"Провайдеры и ключи",8,()->{go(1);scroll.post(()->scroll.scrollTo(0,d(355)));});
+        toggle(proc,Ui.t("Второй проход TinyASR","TinyASR second pass"),"second",true);
+        hint(proc,Ui.t("До 3 минут речи за раз. Уточнение меняет только диктовку после последней ручной правки. На телефоне аудиофайл не сохраняется.","Up to 3 minutes of speech per recording. Refinement affects only dictation after your last edit. No audio file is saved."));
+        toggle(proc,Ui.t("Сохранять заметки","Save notes"),"history",true);
+        row(proc,Ui.t("Провайдеры и ключи","Providers and keys"),8,()->{go(1);scroll.post(()->scroll.scrollTo(0,d(355)));});
     }
     void history(){
         Map<String,?> map=notes(this).getAll();
@@ -294,22 +346,22 @@ public class Home extends Activity {
             LinearLayout empty=card();
             LinearLayout a=put(empty,box(false),0);a.setBackground(shape(ink,d(20)));
             put(a,new Art.Signal(this),0).getLayoutParams().height=d(138);
-            text(empty,"Первая диктовка",20,ink,18);
-            hint(empty,"Откройте заметку кнопкой «+», поставьте курсор и нажмите на волну. Здесь можно править и копировать текст.");
+            text(empty,Ui.t("Первая диктовка","Your first dictation"),20,ink,18);
+            hint(empty,Ui.t("Откройте заметку кнопкой «+», поставьте курсор и нажмите на волну. Здесь можно править и копировать текст.","Tap + to open a note, place the cursor and tap the waveform. Edit and copy the text here."));
             power(empty);
-            if(!p.getBoolean("history",true))hint(empty,"Сохранение диктовок выключено.");
+            if(!p.getBoolean("history",true))hint(empty,Ui.t("Сохранение диктовок выключено.","Saving dictations is off."));
         }
 
         ArrayList<String> ids=new ArrayList<>(map.keySet());ids.sort(Collections.reverseOrder());
         for(String id:ids){
             String s=(String)map.get(id);LinearLayout l=card();
             LinearLayout head=put(l,box(true),0);
-            text(head,new java.text.SimpleDateFormat("d MMMM  ·  HH:mm",new Locale("ru")).format(new Date(Long.parseLong(id))),14,muted,0);
-            icon(head,4,"Копировать",()->copy(this,s));
+            text(head,new java.text.SimpleDateFormat("d MMMM  ·  HH:mm",new Locale(Ui.t("ru","en"))).format(new Date(Long.parseLong(id))),14,muted,0);
+            icon(head,4,Ui.t("Копировать","Copy"),()->copy(this,s));
             TextView content=text(l,s,18,ink,8);content.setTypeface(Typeface.SANS_SERIF);content.setLineSpacing(d(4),1);
             content.setMaxLines(6);content.setEllipsize(android.text.TextUtils.TruncateAt.END);
             l.setOnClickListener(v->edit(id,s));
-            TextView edit=text(l,"Изменить",15,green,8);edit.setGravity(16);edit.setMinHeight(d(40));
+            TextView edit=text(l,Ui.t("Изменить","Edit"),15,green,8);edit.setGravity(16);edit.setMinHeight(d(40));
         }
     }
     void edit(String id,String s){
@@ -328,8 +380,8 @@ public class Home extends Activity {
         sheet.setClickable(true);screen.setOnClickListener(v->dialog.cancel());
         sheet.setBackground(shape(white,d(30)));sheet.setPadding(d(18),d(12),d(18),d(18));
         LinearLayout head=put(sheet,box(true),0);
-        text(head,id.isEmpty()?"Новая заметка":"Заметка",22,ink,0);
-        icon(head,5,"Закрыть",dialog::cancel);
+        text(head,id.isEmpty()?Ui.t("Новая заметка","New note"):Ui.t("Заметка","Note"),22,ink,0);
+        icon(head,5,Ui.t("Закрыть","Close"),dialog::cancel);
         head.setOnTouchListener(new View.OnTouchListener(){
             float origin;
             public boolean onTouch(View v,MotionEvent event){
@@ -344,24 +396,24 @@ public class Home extends Activity {
         });
         EditText e=new EditText(this);e.setText(s);e.setSelection(s.length());e.setMinLines(4);e.setMaxLines(8);e.setGravity(48);
         e.setTextSize(18);e.setTextColor(ink);e.setHintTextColor(muted);e.setLineSpacing(d(4),1);
-        e.setHint("Начните писать или диктовать…");e.setBackground(null);e.setPadding(0,d(10),0,d(12));
+        e.setHint(Ui.t("Начните писать или диктовать…","Start typing or dictating…"));e.setBackground(null);e.setPadding(0,d(10),0,d(12));
         LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(-1,-2,1);sheet.addView(e,params);
         LinearLayout actions=put(sheet,box(true),10);
         if(!id.isEmpty()){
-            icon(actions,6,"Удалить",()->{
-                AlertDialog ask=new AlertDialog.Builder(this).setMessage("Удалить эту заметку?")
-                    .setNegativeButton("Отмена",null).setPositiveButton("Удалить",(v,k)->{notes(this).edit().remove(id).apply();dialog.dismiss();render(true);}).show();
+            icon(actions,6,Ui.t("Удалить","Delete"),()->{
+                AlertDialog ask=new AlertDialog.Builder(this).setMessage(Ui.t("Удалить эту заметку?","Delete this note?"))
+                    .setNegativeButton(Ui.t("Отмена","Cancel"),null).setPositiveButton(Ui.t("Удалить","Delete"),(v,k)->{notes(this).edit().remove(id).apply();dialog.dismiss();render(true);}).show();
                 ask.getWindow().setBackgroundDrawable(shape(white,d(26)));
             });gap(actions);
         }
         Runnable store=()->{
             String value=e.getText().toString();
-            if(value.trim().isEmpty()){e.setError("Введите текст");return;}
+            if(value.trim().isEmpty()){e.setError(Ui.t("Введите текст","Enter some text"));return;}
             save(this,id.isEmpty()?System.currentTimeMillis():Long.parseLong(id),value);
             dialog.dismiss();render(true);
         };
-        button(actions,"Сохранить",false,store);gap(actions);
-        TextView both=button(actions,"Сохранить и копировать",true,()->{
+        button(actions,Ui.t("Сохранить","Save"),false,store);gap(actions);
+        TextView both=button(actions,Ui.t("Сохранить и копировать","Save and copy"),true,()->{
             store.run();if(!dialog.isShowing())copy(this,e.getText().toString());
         });
         both.setTextSize(14);((LinearLayout.LayoutParams)both.getLayoutParams()).weight=1.65f;
@@ -369,7 +421,7 @@ public class Home extends Activity {
             String value=e.getText().toString();
             if(!value.trim().isEmpty() && !value.equals(s)){
                 save(this,id.isEmpty()?System.currentTimeMillis():Long.parseLong(id),value);
-                Toast.makeText(this,"Изменения сохранены",0).show();render(true);
+                Toast.makeText(this,Ui.t("Изменения сохранены","Changes saved"),0).show();render(true);
             }
         });
         dialog.setContentView(screen);dialog.show();e.requestFocus();

@@ -19,7 +19,7 @@ class Pack {
     static boolean bilingual(Context c){return new File(dir(c),"tinylid.bin").length()==4443098;}
     static synchronized void fetchDetector(Context c,Uri uri){
         if(!ready(c)||bilingual(c)||downloading)return;
-        downloading=true;lidStatus="Загрузка TinyLID…";
+        downloading=true;lidStatus=Ui.t("Загрузка TinyLID…","Downloading TinyLID…");
         new Thread(()->{
             File tmp=new File(dir(c),"tinylid.part");
             try{
@@ -39,7 +39,7 @@ class Pack {
                 if(total!=4443098 || !String.format("%064x",new java.math.BigInteger(1,hash.digest())).equals("fd4535843d26625a3267b5ca269e145007c62188da718672930bb409653e64bc")
                    || !tmp.renameTo(new File(dir(c),"tinylid.bin")))throw new IOException();
                 lidStatus="";
-            }catch(Exception e){tmp.delete();lidStatus="Не удалось загрузить TinyLID. Пока используется русский.";}
+            }catch(Exception e){tmp.delete();lidStatus=Ui.t("Не удалось загрузить TinyLID. Пока используется русский.","Could not download TinyLID. Using Russian for now.");}
             finally{downloading=false;new android.os.Handler(android.os.Looper.getMainLooper()).post(Home::refresh);}
         },"DictFlow-LID").start();
     }
@@ -51,7 +51,7 @@ class Pack {
     static synchronized void install(Context c,List<Uri> local){
         if(busy||ready(c))return;
         busy=true;
-        status="Подготовка…";
+        status=Ui.t("Подготовка…","Preparing…");
         new Thread(()->{
             File stage=new File(c.getFilesDir(),"incoming");
             try{
@@ -68,7 +68,7 @@ class Pack {
                                 if(row!=null && row.moveToFirst() && row.getString(0).replaceFirst("\\.gz$","").equals(name))uri=u;
                             }
                         }
-                        if(uri==null)throw new IOException("Выберите все три файла. Отсутствует "+name);
+                        if(uri==null)throw new IOException(Ui.t("Выберите все три файла. Отсутствует ","Select all three files. Missing file: ")+name);
                     }
                     boolean hf=local!=null && local.isEmpty() && i==0;
                     String url=hf?"https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/en-ru-uk.tzf.gz":src.getString("url");
@@ -83,19 +83,19 @@ class Pack {
                             byte[] buf=new byte[65536];int n;
                             while((n=in.read(buf))!=-1){
                                 total+=n;
-                                if(total>size)throw new IOException("Размер "+name+" не совпадает");
+                                if(total>size)throw new IOException(Ui.t("Размер ","File size for ")+name+Ui.t(" не совпадает"," does not match"));
                                 hash.update(buf,0,n);out.write(buf,0,n);
                                 status=name+"   "+(100*total/size)+"%";
                             }
                         }
                     }
                     if(total!=size || !String.format("%064x",new java.math.BigInteger(1,hash.digest())).equals(f.getString("sha256")))
-                        throw new IOException("Проверьте версию файла "+name);
+                        throw new IOException(Ui.t("Проверьте версию файла ","Check the file version: ")+name);
                 }
-                if(!stage.renameTo(dir(c)))throw new IOException("Не удалось установить пакет");
+                if(!stage.renameTo(dir(c)))throw new IOException(Ui.t("Не удалось установить пакет","Could not install package"));
                 status="";
                 if(local==null||local.isEmpty())fetchDetector(c,null);
-            }catch(Exception e){status="Ошибка установки. "+e.getMessage();}
+            }catch(Exception e){status=Ui.t("Ошибка установки. ","Installation failed. ")+e.getMessage();}
             finally{busy=false;}
         }).start();
     }
