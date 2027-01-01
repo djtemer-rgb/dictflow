@@ -21,10 +21,13 @@ def start():
  im=Image.new('RGB',(1280,720),dark);d=ImageDraw.Draw(im)
 def brand():
  wave(92,75,0,22,lime);txt(132,75,'DictFlow',34,white)
+@lru_cache(None)
+def device(name,w):
+ a=Image.open(name+'-v5.png').convert('RGBA')
+ return a.resize((w,round(w*a.height/a.width)),Image.Resampling.LANCZOS)
 def phone(name,x,y,w):
- a=Image.open(name+'.png').convert('RGB');a=a.resize((w,int(w*a.height/a.width)),Image.Resampling.LANCZOS)
- mask=Image.new('L',a.size);ImageDraw.Draw(mask).rounded_rectangle((0,0,w-1,a.height-1),w//12,255)
- box(x-6,y-6,w+12,a.height+12,w//12+6,'#498274');im.paste(a,(x,y),mask)
+ a=device(name,w)
+ im.paste(a,(x,y),a)
 start()
 for i,(n,title) in enumerate(zip(['notes','installed','settings'],['Заметки','Модель','Настройки'])):
  x=93+i*416;txt(x,63,title,31,lime);phone(n,x,118,262)
@@ -44,48 +47,70 @@ for f in range(750):
  t=f/30;start()
  if t<2.5 or t>=22:hero(t)
  elif t<16:
-  chat=t>=11.5;u=t-(11.5 if chat else 2.5)
+  chat=t>=12.5;u=t-(12.5 if chat else 2.5)
   brand()
-  title='В чатах тоже' if chat else 'Нажмите на волну' if u<1.6 else 'Текст сразу в поле' if u<4 else 'Пауза. Уточняем слово' if u<6.2 else 'Переставьте курсор'
-  txt(68,173,title,58,lime)
-  box(70,240,1140,375,42,white)
-  txt(123,300,'ЧАТ    /    АННА' if chat else 'ЗАМЕТКИ    /    ПЛАНЫ',22,green)
+  title=('В чатах тоже' if chat else 'Нажмите на волну' if u<.95 else 'Потяните за таймер' if u<2.1 else 'Текст сразу в поле' if u<4.7 else 'На паузе уточняем окончание' if u<7 else 'Переставьте курсор' if u<8 else 'Продолжайте диктовать')
+  txt(68,164,title,55,lime)
+  box(70,226,1140,343,39,white)
+  txt(117,282,'ЧАТ    /    АННА' if chat else 'ЗАМЕТКИ    /    ПЛАНЫ',22,green)
   if chat:
-   box(120,340,490,70,30,'#deebe5');txt(145,376,'Успеешь на встречу?',31,dark,False)
-   s='Буду через пять минут.'[:int(max(0,u-1.1)*15)];y=494
+   box(114,334,457,66,29,'#deebe5');txt(142,367,'Успеешь на встречу?',31,dark,False)
+   y=480;s='Буду через пять минут.'[:int(max(0,u-.44)*14)]
+   cursor=s
   else:
-   y=406;s='Забронировать столик на пятницу'
-   if u<4:s='Забронировать столик на пятнице'[:int(max(0,u-1.45)*16)]
-   elif u<4.8:s=s[:-3]+('ице' if u<4.29 else 'иц' if u<4.37 else 'и' if u<4.45 else '' if u<4.61 else 'и' if u<4.7 else 'иц')
-   elif u>=6.6:
-    a='нам '[:int(max(0,u-7)*7)];s='Забронировать '+a+(' ' if 0<len(a)<4 else '')+'столик на пятницу'
-  txt(123,y,s,44,dark,False)
-  ln=lambda v:font(44,False).getlength(v)
-  x=123+ln(s if chat or u<6.6 else 'Забронировать '+a)
-  box(x,y-25,3,51,1,green)
-  if not chat:
-   if 3.5<u<5.6:box(123+ln('Забронировать столик на '),y+32,166,4,2,'#ef8753')
-   tap(123+ln('Забронировать '),y,u-6.55)
-  x=1086-int(780*ease((u-2.7)/.85)) if chat else 1060
-  if u<1:
-   box(x-44,489,88,88,44,green);wave(x,533,0,24,lime)
+   y=423;first='Забронировать ';end='столик на пятницу'
+   s=first+end;cursor=s
+   if u<4.7:
+    s=(first+'столик на пятнице')[:int(max(0,u-2.23)*16)];cursor=s
+   elif u<5.94:
+    s=s[:-3]+('ице' if u<5.18 else 'иц' if u<5.28 else 'и' if u<5.38 else '' if u<5.63 else 'и' if u<5.76 else 'иц');cursor=s
+   elif u>7.38:
+    a='нам'[:int(max(0,u-8.1)*7)]
+    cursor=first+a;s=cursor+(' ' if a else '')+end
+  zoom=0 if chat else ease((u-4.45)/.45)-ease((u-6.47)/.48)
+  size=round(47+18*zoom);ln=lambda v:font(size,False).getlength(v)
+  left=116
+  if not chat and 4.2<u<6.9:
+   a=left+ln(first+'столик на ')
+   color='#ffdfc8' if u<5.6 else '#cbf6d5'
+   box(a-3,y-size*.66,max(12,ln(s.split()[-1])+9),size*1.35,12,color)
+  if not chat and 8.25<u<9.72:
+   box(left+ln(first)-4,y-32,ln(a)+11,65,10,'#cbf6d5')
+  txt(left,y,s,size,dark,False)
+  x=left+ln(cursor)
+  box(x+2,y-size*.54,3,size*1.1,1,green)
+  if not chat:tap(left+ln(first),y,u-7.31)
+  x=1070
+  drag=1 if chat else ease((u-1.06)/.83)
+  y=round(487-196*drag)
+  if not chat and u<.76:
+   box(x-43,y-43,86,86,43,green);wave(x,y,0,25,lime)
   else:
-   box(x-95,486,190,102,36,dark);txt(x-24,511,'0:0'+str(int(u-1)),19,lime)
-   for j in [0,10]:box(x-51+j,543,5,21,2,white)
-   box(x+32,543,21,21,4,'#ff977a')
-   for j in range(32):
-    h=(4+17*abs(math.sin(u*9+j*.63)*math.cos(j*.17))) if not (4<u<6.8 and not chat) else 3
-    box(78+j*8,667-h,4,h*2,2,lime)
-  tap(x,533,u-.83)
-  txt(723,668,'Перетащите за таймер' if chat else 'Демонстрация ввода',23,white,False)
+   box(x-91,y-47,182,94,34,dark);txt(x-24,y-22,'0:0'+str(max(0,int(u-.76))),20,lime)
+   for j in [0,10]:box(x-49+j,y+8,5,21,2,white)
+   box(x+32,y+8,21,21,4,'#ff977a')
   if not chat:
-   z=1+.64*(ease((u-3.85)/.32)-ease((u-5.8)/.4))+.32*(ease((u-6.35)/.28)-ease((u-8.3)/.4))
-   if z>1:
-    cx=870 if u<6.3 else 470
-    line=im.crop((105,352,1170,462))
-    center=740 if u<6.3 else 350
-    left=center*(1-1/z)
-    im.paste(line.resize(line.size,Image.Resampling.BICUBIC,box=(left,55-55/z,left+1065/z,55+55/z)),(105,352))
+   tap(x,y,u-.53)
+   if .98<u<2.02:
+    d.ellipse((x-29,y-51,x+29,y+7),outline='#ff996b',width=4)
+    for k in range(1,7):
+     yy=465-196*ease((u-1.06-.05*k)/.83)
+     if yy>y+56:box(x-3,yy,6,6,3,'#ff996b')
+  live=(.26<u<2.2 if chat else 2.1<u<4.65 or 7.98<u<8.76)
+  waiting=not chat and u<2.1
+  col=lime if live else '#a7cbc2'
+  box(71,612,72,72,36,green if live else '#21483f')
+  if live or waiting:
+   box(100,626,14,26,7,col)
+   d.arc((94,628,120,659),0,180,col,3);box(106,658,2,9,1,col);box(99,666,16,2,1,col)
+  else:
+   for j in (97,111):box(j,635,6,26,3,col)
+  txt(163,648,'Вы говорите' if live else 'Микрофон' if waiting else 'Пауза',29,col)
+  for j in range(79):
+   h=3
+   if live:
+    h+=int(30*abs(math.sin(u*11-j*.26)*math.cos(j*.21-u*5))*(.36+.64*math.sin(j*.04)))
+   box(397+j*10,648-h,5,h*2,2,col)
  else:
   brand();i=int((t-16)//3);u=(t-16)%3
   phone(['installed','settings'][i],850+int(430*(1-ease(u/.39))),48,292)
