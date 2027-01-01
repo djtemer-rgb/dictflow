@@ -1,0 +1,12 @@
+TinyASR by dkaraush and contributors
+https://github.com/dkaraush/tinyasr/tree/c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+Apache License 2.0 (LICENSE), including the official models in models/.
+DictFlow uses the unmodified upstream library via a separate Android JNI adapter.
+TinyLID (tinylid.bin) is downloaded separately for RU + EN detection.
+The optional en-ru-uk INT4 package uses en-ru-uk.tzf, tinypar.tpar and silero_vad.onnx.
+Silero VAD by Silero Team, MIT (SILERO-LICENSE)
+https://github.com/snakers4/silero-vad
+Training corpus attribution per upstream README: YODAS v3, ESPnet, CC BY 3.0
+https://huggingface.co/datasets/espnet/yodas3
+https://creativecommons.org/licenses/by/3.0/
+User-imported files may have different terms.
