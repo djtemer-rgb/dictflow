@@ -40,7 +40,7 @@ def hero(t):
  phone('installed',850,46-int(6*math.sin(t*3)),294)
  txt(69,245,'Говорите.',103,white);txt(69,355,'Текст уже в поле.',74,lime)
  txt(73,472,'Голосовой ввод для Android',36,white,False)
- txt(73,613,'APK  1,15 МБ     /     ARM64     /     Android 10+',24,lime)
+ txt(73,613,'APK  1,16 МБ     /     ARM64     /     Android 10+',24,lime)
 start();hero(0);im.save('cover.png')
 p=subprocess.Popen('ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgb24 -s 1280x720 -r 30 -i - -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p -movflags +faststart DictFlow.mp4'.split(),stdin=subprocess.PIPE)
 for f in range(750):

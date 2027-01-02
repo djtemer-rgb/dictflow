@@ -34,6 +34,7 @@ public class Writer extends AccessibilityService {
     void editorSignal(){
         if(FloatMic.instance!=null && FloatMic.instance.recording && !main.hasCallbacks(inspect))main.postDelayed(inspect,48);
     }
+    @android.annotation.TargetApi(33)
     @Override public android.accessibilityservice.InputMethod onCreateInputMethod(){
         return new android.accessibilityservice.InputMethod(this){
             @Override public void onStartInput(EditorInfo editor,boolean restarting){
@@ -113,7 +114,7 @@ public class Writer extends AccessibilityService {
             main.postDelayed(sync,450);return;
         }
         boolean enabled=Home.prefs(this).getBoolean("enabled",true) && Pack.ready(this)
-            && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==0;
+            && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED;
         if(enabled && extended() && !main.hasCallbacks(settled) && keyboard())
             main.postDelayed(settled,800);
         if(enabled && editing()){
@@ -152,6 +153,7 @@ public class Writer extends AccessibilityService {
         return n.isShowingHintText() || n.getText()==null ? "" : n.getText().toString();
     }
     // Android 13+: replace only our dictated span through the current editor.
+    @android.annotation.TargetApi(33)
     static class Direct {
         EditorInfo editor;
         String left,right,previous="";

@@ -2,9 +2,9 @@
 
 # DictFlow · Голосовой ввод для Android
 
-[![DictFlow — Говорите. Текст уже в поле.](docs/media/cover.png)](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.4/DictFlow.mp4)
+[![DictFlow — Говорите. Текст уже в поле.](docs/media/cover.png)](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.5/DictFlow.mp4)
 
-**[Скачать APK · 1,15 МБ](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.4/DictFlow-0.2.4-arm64.apk)**　 ·　[Смотреть ролик · 25 с](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.4/DictFlow.mp4)　 ·　[Все выпуски](https://github.com/djtemer-rgb/dictflow/releases)
+**[Скачать APK · 1,16 МБ](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.5/DictFlow-0.2.5-arm64.apk)**　 ·　[Смотреть ролик · 25 с](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.5/DictFlow.mp4)　 ·　[Все выпуски](https://github.com/djtemer-rgb/dictflow/releases)
 
 Бесплатно · Android 10+ · ARM64 · Русский, английский, украинский
 
@@ -16,6 +16,7 @@
 
 ## Что умеет DictFlow
 
+- **По умолчанию сохраняются последние 50 диктовок.** В разделе «Настройки → История диктовок» выберите **50**, **100** или **Свой**. Первыми удаляются самые старые автоматические записи. Лимит не затрагивает ручные заметки, сохранённые правки и записи из предыдущих версий.
 - **Курсор пропал?** По умолчанию после остановки записи DictFlow копирует всю расшифровку в буфер обмена, даже если поле ввода потеряло фокус. Снова нажмите на нужное поле и выберите «Вставить». Чтобы отключить автокопирование, выключите **Настройки → Ввод текста → Копировать после стопа**.
 - **Работает и на слабых телефонах.** Компактная модель TinyASR INT4 распознаёт речь на самом устройстве. После загрузки модели можно диктовать в самолёте, метро или за городом. Для локального режима не нужны аккаунт, подписка или ключ.
 - **Уточняет фразу на паузе.** Пока вы говорите, на экране виден черновик. Последние слова могут исчезнуть и появиться заново с другим окончанием или пунктуацией. Дайте модели закончить фразу перед отправкой сообщения.
@@ -38,7 +39,7 @@
 
 ## Первый запуск
 
-1. [Установите подписанный APK](https://github.com/djtemer-rgb/dictflow/releases/tag/v0.2.4). При первом запуске выберите «Русский» или English. При новой установке этот язык станет основным для диктовки. Переключатель EN / RU вверху меняет только интерфейс. Для ввода откройте «Настройки → Язык диктовки». В APK входит движок. Веса скачиваются отдельно.
+1. [Установите подписанный APK](https://github.com/djtemer-rgb/dictflow/releases/tag/v0.2.5). При первом запуске выберите «Русский» или English. При новой установке этот язык станет основным для диктовки. Переключатель EN / RU вверху меняет только интерфейс. Для ввода откройте «Настройки → Язык диктовки». В APK входит движок. Веса скачиваются отдельно.
 2. Откройте **Модель → Скачать**. Основной комплект занимает около 36 МБ при загрузке и 41,3 МБ после установки. С TinyLID ещё около 3,9 МБ загрузки, всего 45,7 МБ на телефоне. Дождитесь «Установлено».
 3. В **Настройках** нажмите «Включить диктовку», разрешите микрофон и включите службу **DictFlow · Ввод текста** в специальных возможностях Android. Если Android ограничивает доступ, проверьте источник APK и разрешения приложения.
 4. Откройте поле ввода и нажмите на волну. Для нестандартных полей попробуйте настройку «Во всех редакторах». Парольные поля исключены. Совместимость зависит от редактора, в сложных документах возможна потеря форматирования.
@@ -48,7 +49,7 @@
 <details>
 <summary>Если модель не скачивается</summary>
 
-Попробуйте зеркало Hugging Face в приложении или скачайте [веса](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-ru-uk.tzf.gz), [детектор речи](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/silero_vad.onnx.gz) и [параметры](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinypar.tpar.gz). Нажмите «Выбрать три файла» и выделите их вместе. [TinyLID](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinylid.bin.gz) импортируется отдельно. Поддерживаются gzip и распакованные файлы с проверкой SHA-256. Версия 0.2.4 принимает только этот комплект локальной модели.
+Попробуйте зеркало Hugging Face в приложении или скачайте [веса](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-ru-uk.tzf.gz), [детектор речи](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/silero_vad.onnx.gz) и [параметры](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinypar.tpar.gz). Нажмите «Выбрать три файла» и выделите их вместе. [TinyLID](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinylid.bin.gz) импортируется отдельно. Поддерживаются gzip и распакованные файлы с проверкой SHA-256. Версия 0.2.5 принимает только этот комплект локальной модели.
 
 </details>
 

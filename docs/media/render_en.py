@@ -5,7 +5,7 @@ source=Path('render.py').read_text()
 labels={
 "name+'-v5.png'":"'en-'+name+'-v5.png'",
 'Говорите.':'Speak.', "Текст уже в поле.',74":"Your words appear.',66",
-'Голосовой ввод для Android':'Offline voice typing for Android','1,15 МБ':'1.15 MB',
+'Голосовой ввод для Android':'Offline voice typing for Android','1,16 МБ':'1.16 MB',
 'Заметки':'Notes','Модель':'Model','Настройки':'Settings',
 'В чатах тоже':'Works in chats, too','Нажмите на волну':'Tap the waveform','Потяните за таймер':'Drag the timer up','Текст сразу в поле':'Words appear as you speak','На паузе уточняем окончание':'Pause to let DictFlow refine the text','Переставьте курсор':'Move the cursor','Продолжайте диктовать':'Keep talking',
 'ЧАТ    /    АННА':'CHAT    /    ANNA','ЗАМЕТКИ    /    ПЛАНЫ':'NOTES    /    PLANS','Успеешь на встречу?':'Will you make it on time?', 'Буду через пять минут.':'I’ll be there in five.',

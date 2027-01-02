@@ -2,9 +2,9 @@ English · **[Русский](README.ru.md)**
 
 # DictFlow · Offline voice typing for Android
 
-[![DictFlow — Speak. Your words appear.](docs/media/cover-en.png)](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.4/DictFlow-en.mp4)
+[![DictFlow — Speak. Your words appear.](docs/media/cover-en.png)](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.5/DictFlow-en.mp4)
 
-**[Download APK · 1.15 MB](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.4/DictFlow-0.2.4-arm64.apk)** · [Watch the 25-second demo](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.4/DictFlow-en.mp4) · [All releases](https://github.com/djtemer-rgb/dictflow/releases)
+**[Download APK · 1.16 MB](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.5/DictFlow-0.2.5-arm64.apk)** · [Watch the 25-second demo](https://github.com/djtemer-rgb/dictflow/releases/download/v0.2.5/DictFlow-en.mp4) · [All releases](https://github.com/djtemer-rgb/dictflow/releases)
 
 Free · Android 10+ · ARM64 · Dictate in English, Russian or Ukrainian
 
@@ -16,6 +16,7 @@ Free · Android 10+ · ARM64 · Dictate in English, Russian or Ukrainian
 
 ## What you can do
 
+- **Keep the last 50 dictations by default.** Choose **50**, **100** or **Custom** in Settings → Dictation history. The oldest automatic entries expire first. Manual notes, saved edits and entries from earlier versions are kept separately from this limit.
 - **Lost the cursor?** By default, DictFlow copies the full transcript to the clipboard when you stop, even if the text field loses focus. Tap the field again and choose **Paste**. To turn off automatic copying, go to **Settings → Text input → Copy after stopping**.
 - **Dictate offline, even on a budget phone.** The compact TinyASR INT4 model runs on your device. Once downloaded, it works on a plane, underground or away from coverage. No account, subscription or API key required.
 - **Pause to refine a phrase.** Live text is a draft. DictFlow may rewrite the last few words or adjust punctuation as you pause. Let it finish before sending your message.
@@ -38,7 +39,7 @@ Live typing always runs locally. If you enable cloud refinement, DictFlow sends 
 
 ## Get started
 
-1. [Install the signed APK](https://github.com/djtemer-rgb/dictflow/releases/tag/v0.2.4). Choose **English** or **Русский**. On a fresh install this also sets your initial dictation language. The **EN / RU** switch at the top changes only the interface. Use **Settings → Dictation language** to change speech recognition.
+1. [Install the signed APK](https://github.com/djtemer-rgb/dictflow/releases/tag/v0.2.5). Choose **English** or **Русский**. On a fresh install this also sets your initial dictation language. The **EN / RU** switch at the top changes only the interface. Use **Settings → Dictation language** to change speech recognition.
 2. Open **Model → Download**. The APK includes the engine. The base model downloads separately (about 36 MB, 41.3 MB installed). TinyLID adds about 3.9 MB to the download, bringing installed model storage to 45.7 MB. Wait for **Installed**.
 3. In **Settings**, tap **Enable dictation**, allow microphone access and enable **DictFlow · Text input** under Android Accessibility. If Android restricts access, check the APK source and app permissions.
 4. Tap a text field, then the waveform. Try **All editors** for custom fields. Password fields are excluded. Compatibility varies by editor, and rich text may lose formatting.
@@ -48,7 +49,7 @@ Live typing always runs locally. If you enable cloud refinement, DictFlow sends 
 <details>
 <summary>If the model download fails</summary>
 
-Try the Hugging Face mirror in the app or download the [weights](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-ru-uk.tzf.gz), [voice detector](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/silero_vad.onnx.gz) and [paragraph model](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinypar.tpar.gz). Tap **Select three files** and select them together. Import [TinyLID](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinylid.bin.gz) separately. DictFlow accepts gzip and uncompressed files and verifies SHA-256 checksums. Version 0.2.4 supports this specific local model bundle.
+Try the Hugging Face mirror in the app or download the [weights](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/en-ru-uk.tzf.gz), [voice detector](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/silero_vad.onnx.gz) and [paragraph model](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinypar.tpar.gz). Tap **Select three files** and select them together. Import [TinyLID](https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/models/tinylid.bin.gz) separately. DictFlow accepts gzip and uncompressed files and verifies SHA-256 checksums. Version 0.2.5 supports this specific local model bundle.
 
 </details>
 

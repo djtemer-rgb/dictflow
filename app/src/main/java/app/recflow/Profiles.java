@@ -61,7 +61,7 @@ final class Profiles {
                 if(secret.isEmpty()||secret.matches(".*\\s.*")){key.setError(Ui.t("Вставьте ключ для этого адреса","Paste the key for this endpoint"));return;}
                 vault.save(id,new JSONObject().put("name",label).put("url",endpoint).put("model",m).put("key",secret).put("prompt",prompt.getText().toString().trim()));
                 vault.select(id);dialog.dismiss();h.render(true);
-            }catch(Exception ex){Toast.makeText(h,Ui.t("Не удалось сохранить ключ","Could not save key"),1).show();}
+            }catch(Exception ex){Toast.makeText(h,Ui.t("Не удалось сохранить ключ","Could not save key"),Toast.LENGTH_LONG).show();}
         });
         if(saved)h.button(l,Ui.t("Удалить ключ и профиль","Delete key and profile"),false,()->{
             AlertDialog a=new AlertDialog.Builder(h).setMessage(Ui.t("Удалить сохранённый ключ с устройства?","Remove the saved key from this device?")).setNegativeButton(Ui.t("Отмена","Cancel"),null)

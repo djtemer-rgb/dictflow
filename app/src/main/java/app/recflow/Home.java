@@ -25,11 +25,11 @@ public class Home extends Activity {
     Handler h=new Handler(Looper.getMainLooper());
     static SharedPreferences prefs(Context c){return c.getSharedPreferences("settings",0);}
     static SharedPreferences notes(Context c){return c.getSharedPreferences("notes",0);}
-    static void save(Context c,long id,String text){notes(c).edit().putString(""+id,text).apply();}
+    int visibleNotes=20;
     static void copy(Context c,String text){
         ClipData data=ClipData.newPlainText("DictFlow",text);
         c.getSystemService(ClipboardManager.class).setPrimaryClip(data);
-        if(Build.VERSION.SDK_INT<33)Toast.makeText(c,Ui.t("Скопировано","Copied"),0).show();
+        if(Build.VERSION.SDK_INT<33)Toast.makeText(c,Ui.t("Скопировано","Copied"),Toast.LENGTH_SHORT).show();
     }
     static void refresh(){if(active!=null)active.render(true);}
     static GradientDrawable shape(int color,int r){
@@ -37,10 +37,10 @@ public class Home extends Activity {
     }
     int d(int n){return Math.round(getResources().getDisplayMetrics().density*n);}
     LinearLayout box(boolean row){
-        LinearLayout l=new LinearLayout(this);l.setOrientation(row?0:1);l.setGravity(16);return l;
+        LinearLayout l=new LinearLayout(this);l.setOrientation(row?LinearLayout.HORIZONTAL:LinearLayout.VERTICAL);l.setGravity(16);return l;
     }
     <T extends View>T put(LinearLayout l,T v,int top){
-        LinearLayout.LayoutParams a=l.getOrientation()==0?new LinearLayout.LayoutParams(0,-2,1):new LinearLayout.LayoutParams(-1,-2);
+        LinearLayout.LayoutParams a=l.getOrientation()==LinearLayout.HORIZONTAL?new LinearLayout.LayoutParams(0,-2,1):new LinearLayout.LayoutParams(-1,-2);
         a.topMargin=d(top);l.addView(v,a);return v;
     }
     TextView text(LinearLayout l,String s,int size,int color,int margin){
@@ -48,8 +48,8 @@ public class Home extends Activity {
         t.setTypeface(Typeface.create(Typeface.SANS_SERIF,size>=18?600:400,false));return put(l,t,margin);
     }
     TextView button(LinearLayout l,String s,boolean fill,Runnable r){
-        TextView t=text(l,s,15,fill?white:green,l.getOrientation()==0?0:10);
-        t.setGravity(17);t.setTypeface(Typeface.create("sans-serif-medium",0));
+        TextView t=text(l,s,15,fill?white:green,l.getOrientation()==LinearLayout.HORIZONTAL?0:10);
+        t.setGravity(17);t.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         t.setMinHeight(d(48));t.setPadding(d(5),d(8),d(5),d(8));
         t.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x25000000),shape(fill?green:mint,d(16)),null));
         t.setOnClickListener(v->r.run());return t;
@@ -94,7 +94,7 @@ public class Home extends Activity {
         render(true);
     }
     protected void onPause(){active=null;h.removeCallbacksAndMessages(null);super.onPause();}
-    void go(int n){page=n;render(false);}
+    void go(int n){visibleNotes=20;page=n;render(false);}
     void render(boolean keep){
         int offset=keep && scroll!=null?scroll.getScrollY():0;
         h.removeCallbacksAndMessages(null);
@@ -211,7 +211,7 @@ public class Home extends Activity {
         hint(more,Ui.t("В каталоге могут быть другие версии. Для tinypar используйте ссылку выше. Произвольные модели не поддерживаются.","Other versions may appear in the directory. Use the link above for tinypar. Other models are not supported."));
         }
         row(more,Ui.t("Лицензии и авторы","Licenses and credits"),8,()->{
-            AlertDialog licenses=new AlertDialog.Builder(this).setTitle("DictFlow 0.2.4")
+            AlertDialog licenses=new AlertDialog.Builder(this).setTitle("DictFlow 0.2.5")
             .setMessage(Pack.read(this,"tinyasr/ATTRIBUTION.txt")+"\n"+Pack.read(this,"tinyasr/SILERO-LICENSE")+"\n"+Pack.read(this,"tinyasr/LICENSE")).setPositiveButton(Ui.t("Закрыть","Close"),null).show();
             licenses.getWindow().setBackgroundDrawable(shape(white,d(26)));
         });
@@ -228,7 +228,7 @@ public class Home extends Activity {
     }
     void enable(){
         if(!Pack.ready(this)){go(1);return;}
-        if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=0){
+        if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
             requestPermissions(new String[]{"android.permission.RECORD_AUDIO"},7);
         }else{
             p.edit().putBoolean("enabled",true).apply();
@@ -238,12 +238,12 @@ public class Home extends Activity {
         }
     }
     boolean enabled(){
-        return Pack.ready(this)&&p.getBoolean("enabled",true)&&Writer.service!=null&&checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==0;
+        return Pack.ready(this)&&p.getBoolean("enabled",true)&&Writer.service!=null&&checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED;
     }
     public void onRequestPermissionsResult(int code,String[] names,int[] results){
         super.onRequestPermissionsResult(code,names,results);
         if(code==7 && results.length>0 && results[0]==0)enable();
-        else Toast.makeText(this,Ui.t("Для диктовки разрешите доступ к микрофону","Allow microphone access to dictate"),1).show();
+        else Toast.makeText(this,Ui.t("Для диктовки разрешите доступ к микрофону","Allow microphone access to dictate"),Toast.LENGTH_LONG).show();
     }
     void power(LinearLayout l){
         button(l,enabled()?Ui.t("Выключить диктовку","Disable dictation"):Pack.ready(this)?Ui.t("Включить диктовку","Enable dictation"):Ui.t("Установить модель","Install model"),true,()->{
@@ -337,7 +337,44 @@ public class Home extends Activity {
         toggle(proc,Ui.t("Второй проход TinyASR","TinyASR second pass"),"second",true);
         hint(proc,Ui.t("До 3 минут речи за раз. Уточнение меняет только диктовку после последней ручной правки. На телефоне аудиофайл не сохраняется.","Up to 3 minutes of speech per recording. Refinement affects only dictation after your last edit. No audio file is saved."));
         toggle(proc,Ui.t("Сохранять заметки","Save notes"),"history",true);
+        limitControls();
         row(proc,Ui.t("Провайдеры и ключи","Providers and keys"),8,()->{go(1);scroll.post(()->scroll.scrollTo(0,d(355)));});
+    }
+    void limitControls(){
+        LinearLayout l=card();
+        text(l,Ui.t("История диктовок","Dictation history"),19,ink,0);
+        int limit=History.limit(this);
+        hint(l,Ui.t("Сохранено: ","Saved: ")+History.automatic(notes(this)).size()+" / "+limit);
+        LinearLayout options=put(l,box(true),10);
+        button(options,"50",limit==50,()->changeLimit(50));gap(options);
+        button(options,"100",limit==100,()->changeLimit(100));gap(options);
+        button(options,Ui.t("Свой","Custom"),limit!=50&&limit!=100,this::customLimit);
+        hint(l,Ui.t("Старые диктовки удаляются первыми. Ручные и отредактированные заметки, а также записи до версии 0.2.5 остаются.",
+            "The oldest dictations are removed first. Manual and edited notes and entries from before 0.2.5 are kept."));
+    }
+    void customLimit(){
+        EditText field=new EditText(this);
+        field.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        field.setText(""+History.limit(this));field.selectAll();
+        LinearLayout wrap=box(false);wrap.setPadding(d(24),d(8),d(24),0);put(wrap,field,0);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle(Ui.t("Количество диктовок","Dictations to keep"))
+            .setView(wrap).setNegativeButton(Ui.t("Отмена","Cancel"),null)
+            .setPositiveButton(Ui.t("Сохранить","Save"),null).show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            int count=0;
+            try{count=Integer.parseInt(field.getText().toString().trim());}catch(NumberFormatException ignored){}
+            if(count<1){field.setError(Ui.t("Введите число от 1 до 2147483647","Enter a number from 1 to 2147483647"));return;}
+            dialog.dismiss();changeLimit(count);
+        });
+    }
+    void changeLimit(int count){
+        int excess=History.automatic(notes(this)).size()-count;
+        Runnable apply=()->{History.setLimit(this,count);render(true);};
+        if(excess<=0){apply.run();return;}
+        new AlertDialog.Builder(this).setTitle(Ui.t("Уменьшить лимит?","Lower the limit?"))
+            .setMessage(Ui.t("Будут удалены самые старые диктовки: ","Oldest dictations to delete: ")+excess)
+            .setNegativeButton(Ui.t("Отмена","Cancel"),null)
+            .setPositiveButton(Ui.t("Удалить","Delete"),(v,k)->apply.run()).show();
     }
     void history(){
         Map<String,?> map=notes(this).getAll();
@@ -352,17 +389,18 @@ public class Home extends Activity {
             if(!p.getBoolean("history",true))hint(empty,Ui.t("Сохранение диктовок выключено.","Saving dictations is off."));
         }
 
-        ArrayList<String> ids=new ArrayList<>(map.keySet());ids.sort(Collections.reverseOrder());
-        for(String id:ids){
+        ArrayList<String> ids=new ArrayList<>(map.keySet());ids.sort(Comparator.comparingLong(History::time).reversed());
+        for(String id:ids.subList(0,Math.min(ids.size(),visibleNotes))){
             String s=(String)map.get(id);LinearLayout l=card();
             LinearLayout head=put(l,box(true),0);
-            text(head,new java.text.SimpleDateFormat("d MMMM  ·  HH:mm",new Locale(Ui.t("ru","en"))).format(new Date(Long.parseLong(id))),14,muted,0);
+            text(head,new java.text.SimpleDateFormat("d MMMM  ·  HH:mm",new Locale(Ui.t("ru","en"))).format(new Date(History.time(id))),14,muted,0);
             icon(head,4,Ui.t("Копировать","Copy"),()->copy(this,s));
             TextView content=text(l,s,18,ink,8);content.setTypeface(Typeface.SANS_SERIF);content.setLineSpacing(d(4),1);
             content.setMaxLines(6);content.setEllipsize(android.text.TextUtils.TruncateAt.END);
             l.setOnClickListener(v->edit(id,s));
             TextView edit=text(l,Ui.t("Изменить","Edit"),15,green,8);edit.setGravity(16);edit.setMinHeight(d(40));
         }
+        if(ids.size()>visibleNotes)button(body,Ui.t("Показать ещё","Show more"),false,()->{visibleNotes+=20;render(true);});
     }
     void edit(String id,String s){
         Dialog dialog=new Dialog(this,android.R.style.Theme_Material_Light_NoActionBar);
@@ -409,7 +447,7 @@ public class Home extends Activity {
         Runnable store=()->{
             String value=e.getText().toString();
             if(value.trim().isEmpty()){e.setError(Ui.t("Введите текст","Enter some text"));return;}
-            save(this,id.isEmpty()?System.currentTimeMillis():Long.parseLong(id),value);
+            History.manual(this,id,value);
             dialog.dismiss();render(true);
         };
         button(actions,Ui.t("Сохранить","Save"),false,store);gap(actions);
@@ -420,8 +458,8 @@ public class Home extends Activity {
         dialog.setOnCancelListener(v->{
             String value=e.getText().toString();
             if(!value.trim().isEmpty() && !value.equals(s)){
-                save(this,id.isEmpty()?System.currentTimeMillis():Long.parseLong(id),value);
-                Toast.makeText(this,Ui.t("Изменения сохранены","Changes saved"),0).show();render(true);
+                History.manual(this,id,value);
+                Toast.makeText(this,Ui.t("Изменения сохранены","Changes saved"),Toast.LENGTH_SHORT).show();render(true);
             }
         });
         dialog.setContentView(screen);dialog.show();e.requestFocus();

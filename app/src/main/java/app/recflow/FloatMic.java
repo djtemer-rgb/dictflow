@@ -54,7 +54,7 @@ final class FloatMic extends ContextWrapper {
         pos.x=anchor=prefs.getInt("x",getResources().getDisplayMetrics().widthPixels-dp(82));
         pos.y=originalY=prefs.getInt("y",dp(225));
         bar=new LinearLayout(this);
-        bar.setGravity(Gravity.CENTER);bar.setOrientation(1);
+        bar.setGravity(Gravity.CENTER);bar.setOrientation(LinearLayout.VERTICAL);
         try{wm.addView(bar,pos);instance=this;draw();}
         catch(Exception e){dead=true;message(Ui.t("Не удалось показать кнопку диктовки","Could not show the dictation button"));}
     }
@@ -115,7 +115,7 @@ final class FloatMic extends ContextWrapper {
         clock=null;
         if(recording&&!stopping){
             clock=label("",14,paused?0xffffd383:0xffe6ffec);
-            clock.setTypeface(Typeface.create("sans-serif-medium",0));
+            clock.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
             clock.setFontFeatureSettings("tnum");clock.setPadding(0,dp(5),0,0);
             bar.addView(clock,dp(88),dp(25));
             draggable(clock,Ui.t("Время записи","Recording time"),()->{});tick();
@@ -223,6 +223,7 @@ final class FloatMic extends ContextWrapper {
                 File test=new File(getFilesDir(),"qa.pcm");
                 boolean replay=BuildConfig.DEBUG && test.isFile();
                 if(!replay){
+                    if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){failed=true;return;}
                     mic=new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,
                         Math.max(64000,AudioRecord.getMinBufferSize(16000,16,2)*4));
                 }
@@ -314,7 +315,7 @@ final class FloatMic extends ContextWrapper {
         int tag=generation;
         ui.post(()->{
             if(dead)return;
-            if(!text.isEmpty() && prefs.getBoolean("history",true))Home.save(this,System.currentTimeMillis(),text);
+            if(!text.isEmpty() && prefs.getBoolean("history",true))History.dictate(this,text);
             if(target!=null)target.observe();
             long wait=target==null?0:Math.max(0,target.settle-SystemClock.uptimeMillis()+5);
             ui.postDelayed(()->complete(insertion,text,warning,tag),wait);
